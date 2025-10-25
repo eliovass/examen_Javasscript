@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen Didactico de JavaScript</title>
+<style>
+  body {
+    font-family: "Poppins", sans-serif;
+    background: #f4f6ff;
+    color: #333;
+    padding: 20px;
+  }
+  h1, h2 {
+    text-align: center;
+    color: #2b50a1;
+  }
+  form {
+    max-width: 700px;
+    background: #fff;
+    margin: auto;
+    padding: 20px 30px;
+    border-radius: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  }
+  label { display: block; margin-top: 10px; font-weight: bold; }
+  input[type="text"], input[type="email"] {
+    width: 100%; padding: 8px; border-radius: 8px;
+    border: 1px solid #ccc; margin-bottom: 15px;
+  }
+  .question {
+    background: #f0f3ff;
+    margin: 15px 0; padding: 15px;
+    border-radius: 12px;
+  }
+  .question h3 { margin-bottom: 10px; }
+  button {
+    display: block; width: 100%; margin-top: 20px;
+    padding: 10px; border: none; border-radius: 10px;
+    background: #2b50a1; color: white; font-size: 18px;
+    cursor: pointer;
+  }
+  button:hover { background: #1f3c7a; }
+  .result {
+    text-align: center; font-size: 20px; font-weight: bold;
+    margin-top: 20px;
+  }
+  .correct { color: green; }
+  .incorrect { color: red; }
+</style>
+</head>
+<body>
+
+<h1>Examen Didactico de JavaScript</h1>
+<h2>Responde las siguientes preguntas</h2>
+
+<form id="examForm">
+  <label>Nombre:</label>
+  <input type="text" id="nombre" placeholder="Tu nombre" required>
+  
+  <label>Apellido:</label>
+  <input type="text" id="apellido" placeholder="Tu apellido" required>
+  
+  <label>Correo (Gmail):</label>
+  <input type="email" id="email" placeholder="tu@gmail.com" required>
+
+  <div class="question">
+    <h3>1. ¿Qué palabra clave se usa para declarar una variable en JavaScript moderna?</h3>
+    <label><input type="radio" name="q1" value="a"> var</label><br>
+    <label><input type="radio" name="q1" value="b"> let</label><br>
+    <label><input type="radio" name="q1" value="c"> constant</label>
+  </div>
+
+  <div class="question">
+    <h3>2. ¿Cuál de los siguientes es un tipo de dato primitivo en JavaScript?</h3>
+    <label><input type="radio" name="q2" value="a"> Array</label><br>
+    <label><input type="radio" name="q2" value="b"> Object</label><br>
+    <label><input type="radio" name="q2" value="c"> String</label>
+  </div>
+
+  <div class="question">
+    <h3>3. ¿Qué devuelve la función <code>typeof null</code>?</h3>
+    <label><input type="radio" name="q3" value="a"> "object"</label><br>
+    <label><input type="radio" name="q3" value="b"> "null"</label><br>
+    <label><input type="radio" name="q3" value="c"> "undefined"</label>
+  </div>
+
+  <div class="question">
+    <h3>4. ¿Qué método convierte un JSON en un objeto de JavaScript?</h3>
+    <label><input type="radio" name="q4" value="a"> JSON.parse()</label><br>
+    <label><input type="radio" name="q4" value="b"> JSON.stringify()</label><br>
+    <label><input type="radio" name="q4" value="c"> JSON.object()</label>
+  </div>
+
+  <div class="question">
+    <h3>5. ¿Qué operador se usa para comparar valor y tipo al mismo tiempo?</h3>
+    <label><input type="radio" name="q5" value="a"> ==</label><br>
+    <label><input type="radio" name="q5" value="b"> ===</label><br>
+    <label><input type="radio" name="q5" value="c"> =</label>
+  </div>
+
+  <div class="question">
+    <h3>6. ¿Qué mostrará <code>console.log(2 + "2")</code>?</h3>
+    <label><input type="radio" name="q6" value="a"> 4</label><br>
+    <label><input type="radio" name="q6" value="b"> 22</label><br>
+    <label><input type="radio" name="q6" value="c"> Error</label>
+  </div>
+
+  <button type="button" onclick="enviarExamen()">Enviar y Calificar</button>
+</form>
+
+<div id="resultado" class="result"></div>
+
+<script>
+const WEBHOOK_URL = "https://hook.us2.make.com/b27pho6siyxh8nkdudlgvjn48sfhfhh6";
+
+function enviarExamen() {
+  const respuestasCorrectas = {
+    q1: "b",
+    q2: "c",
+    q3: "a",
+    q4: "a",
+    q5: "b",
+    q6: "b"
+  };
+
+  let puntaje = 0;
+  const form = document.getElementById("examForm");
+  const resultado = document.getElementById("resultado");
+
+  Object.keys(respuestasCorrectas).forEach(q => {
+    const seleccionada = form.querySelector(`input[name="${q}"]:checked`);
+    if (seleccionada && seleccionada.value === respuestasCorrectas[q]) {
+      puntaje++;
+    }
+  });
+
+  const nombre = document.getElementById("nombre").value.trim();
+  const apellido = document.getElementById("apellido").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const nombre_completo = `${nombre} ${apellido}`;
+  
+  const aprobado = puntaje >= 4;
+  resultado.innerHTML = `Tu puntaje es <b>${puntaje}/6</b> — ` +
+                        (aprobado ? "<span class='correct'>Aprobado 🎉</span>" :
+                                     "<span class='incorrect'>Reprobado 😔</span>");
+
+  // Enviar datos al webhook en formato JSON
+  const data = { nombre_completo, email, puntaje };
+  
+  fetch(WEBHOOK_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  })
+  .then(res => res.text())
+  .then(txt => console.log("Webhook respondio:", txt))
+  .catch(err => console.error("Error enviando datos:", err));
+}
+</script>
+
+</body>
+</html>
